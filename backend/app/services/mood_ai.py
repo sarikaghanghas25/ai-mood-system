@@ -109,6 +109,9 @@ SHORT_FORMS = {
     "lia": "liya",
     "kia": "kiya",
     "pta": "pata",
+    "pkda": "pakda",
+    "pkdi": "pakdi",
+    "pkd": "pakad",
     "kahtre": "khatre",
     "khtre": "khatre",
     "chli": "chali",
@@ -1278,6 +1281,9 @@ DETAILED_KEYWORDS = {
         "bored",
         "boring",
         "boredom",
+        "bore ho",
+        "bore hu",
+        "boriyat",
     ],
 
     "numbness": [

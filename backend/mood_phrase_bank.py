@@ -236,6 +236,27 @@ BROKE_SOON = [
     "lekin kuch ghante baad band ho gaya", "par thodi der mein uski screen toot gayi",
 ]
 
+# A plan falls away and there is nothing to do; reused by the builder for
+# "my lectures got cancelled, now I am bored". Boredom is labelled neutral.
+FREE_TIME = [
+    "my lectures got cancelled", "aaj mere lectures cancel hogye", "my classes were cancelled today",
+    "aaj class cancel ho gayi", "today there is no college", "aaj college ki chhutti hai",
+    "my friends are busy today", "aaj koi kaam nahi hai", "I am sitting at home all day",
+    "ghar pe akele baithi hu",
+]
+
+GOT_BORED = [
+    "now I am bored", "and I am getting so bored", "there is nothing to do and I am bored",
+    "ab m bore hori hu", "ab main bore ho raha hoon", "ab bahut bore ho rahi hu", "bore ho gayi hu",
+    "ab time pass nahi ho raha", "badi boriyat ho rahi hai",
+]
+
+# Free time that is good news; combined with FREE_TIME and labelled happy
+FREE_ENJOY = [
+    "maza aa gaya", "I am so happy about it", "ab dosto ke saath ghoomne jayenge",
+    "now I can enjoy the whole day", "bahut khushi hui",
+]
+
 # (setup, the setup's own moods, what happened next, moods of the whole sentence)
 CONTRAST_PATTERNS = [
     (KINDNESS, ["happy"], BETRAYED_AFTER_HELP, ["angry", "sad"]),
@@ -248,6 +269,8 @@ CONTRAST_PATTERNS = [
     (NEW_THING, ["happy"], BAD_START, ["sad", "anxious"]),
     (GIFT_GIVEN, ["happy"], GIFT_LOST, ["sad"]),
     (JUST_GOT, ["happy"], BROKE_SOON, ["sad"]),
+    (FREE_TIME, ["neutral"], GOT_BORED, ["neutral"]),
+    (FREE_TIME[::-1], ["neutral"], FREE_ENJOY, ["happy"]),
 ]
 
 # (moods, sentences): things that happen, mostly without emotion words
@@ -606,6 +629,8 @@ DOMAIN_EVENTS = [
         "ek badmaash ko pakadne mein maine police ki madad ki",
         "bus mein jeb katre ko pakad ke police ko pakda diya",
         "maine ek sandigdh aadmi ko pakadwaya aur police le gayi",
+        "I caught a thief today", "today I caught a thief near my house",
+        "aaj maine ek chor pakda", "maine chor ko pakad liya", "aaj humne ghar mein chor pakda",
     ]),
 
     # The opposite: it is someone I care about who got into trouble with the
