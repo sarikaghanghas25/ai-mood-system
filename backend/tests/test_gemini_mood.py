@@ -91,6 +91,16 @@ class GeminiMoodTest(unittest.TestCase):
             gemini_mood.analyse_mood("I am very happy today")
         self.assertEqual(again.call_args.args[0], second)
 
+    def test_an_overloaded_model_rests_much_less_than_one_out_of_quota(self):
+        rests = []
+        for code in (503, 429):
+            gemini_mood._resting_until.clear()
+            self.analyse("I am very happy today", side_effect=[self.refuse(code), answer()])
+            rests.append(max(gemini_mood._resting_until.values()) - time.time())
+
+        self.assertLessEqual(rests[0], gemini_mood.BUSY_SECONDS)
+        self.assertGreater(rests[1], gemini_mood.BUSY_SECONDS)
+
     def test_refused_key_is_not_tried_on_other_models(self):
         result, post = self.analyse("I am very happy today", side_effect=self.refuse(403))
         self.assertEqual(result["source"], "local")
