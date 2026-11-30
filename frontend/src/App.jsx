@@ -352,10 +352,11 @@ const QUICK_MOODS = [
   { mood: "tired", emoji: "😴", label: "Tired", starter: "I'm feeling exhausted because " },
   { mood: "anxious", emoji: "😟", label: "Anxious", starter: "I'm feeling nervous about " },
   { mood: "stressed", emoji: "😰", label: "Stressed", starter: "I'm stressed because " },
+  { mood: "neutral", emoji: "😐", label: "Neutral", starter: "Today was a normal day: " },
 ];
 
 // Emojis that circle the hero planet
-const ORBIT_EMOJIS = ["😊", "😔", "😡", "😴", "😟", "😰"];
+const ORBIT_EMOJIS = ["😊", "😔", "😡", "😴", "😟", "😰", "😐"];
 
 // Placeholder that cycles through example feelings
 const ANALYZER_EXAMPLES = [
