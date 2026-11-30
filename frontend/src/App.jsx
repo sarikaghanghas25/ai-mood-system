@@ -977,6 +977,60 @@ function WhyThisMood({ highlights, source }) {
 }
 
 /*
+ * Shown in place of the result while a check-in is being read: a breathing
+ * orb with the moods circling it and a line that keeps changing.
+ */
+const THINKING_LINES = [
+  "Reading your words...",
+  "Feeling the tone...",
+  "Looking for mixed emotions...",
+  "Almost there...",
+];
+
+// Long enough to be seen even when the answer is instant
+const MIN_THINKING_MS = 1400;
+
+function ThinkingCard() {
+  const [line, setLine] = useState(0);
+  const card = useRef(null);
+
+  useEffect(() => {
+    card.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    const timer = setInterval(
+      () => setLine((index) => Math.min(index + 1, THINKING_LINES.length - 1)),
+      900
+    );
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const moods = Object.keys(MOOD_META);
+
+  return (
+    <section className="thinking-card" ref={card} role="status">
+      <div className="thinking-stage" aria-hidden="true">
+        <span className="thinking-ring" />
+        <span className="thinking-ring" />
+        <span className="thinking-orb">🧠</span>
+
+        {moods.map((mood, index) => (
+          <span
+            key={mood}
+            className="thinking-mood"
+            style={{ "--angle": `${(360 / moods.length) * index}deg` }}
+          >
+            <i>{moodInfo(mood).emoji}</i>
+          </span>
+        ))}
+      </div>
+
+      <strong key={line}>{THINKING_LINES[line]}</strong>
+    </section>
+  );
+}
+
+/*
  * "Was this right?" under a result: the user can confirm the moods or
  * choose the right ones, which then go into history and statistics.
  */
@@ -3678,6 +3732,8 @@ function App() {
 
     setError("");
 
+    const started = Date.now();
+
     try {
       const response =
         await authenticatedFetch(
@@ -3700,7 +3756,17 @@ function App() {
         );
       }
 
+      await new Promise((resolve) =>
+        setTimeout(
+          resolve,
+          Math.max(0, MIN_THINKING_MS - (Date.now() - started))
+        )
+      );
+
       setResult(data);
+
+      // Show the result now; the numbers around it can update after
+      setLoading(false);
 
       await loadDashboardData();
 
@@ -5531,7 +5597,9 @@ function App() {
                   MOOD RESULT
               ================================================== */}
 
-              {show("result") && result && (
+              {show("result") && loading && <ThinkingCard />}
+
+              {show("result") && result && !loading && (
                 <section
                   className="mood-result-section"
                   id="mood-result"

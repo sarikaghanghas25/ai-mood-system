@@ -3957,3 +3957,141 @@ body.dark-mode .password-toggle[aria-pressed="true"] {
       0 0 14px rgba(116, 149, 250, 0.5);
   }
 }
+
+/* ---------- "The AI is thinking" while a check-in is read ---------- */
+.thinking-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 34px 20px 28px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #4338ca, #6366f1 55%, #7295fa);
+  color: white;
+  overflow: hidden;
+  animation: thinking-in 0.4s ease both;
+}
+
+.thinking-card > strong {
+  font-size: 16px;
+  animation: thinking-in 0.4s ease both;
+}
+
+.thinking-stage {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+}
+
+.thinking-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #c7d2fe 60%, #a5b4fc);
+  font-size: 40px;
+  box-shadow: 0 0 40px 12px rgba(199, 210, 254, 0.55);
+  animation: thinking-breathe 1.6s ease-in-out infinite;
+}
+
+.thinking-ring {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  animation: thinking-ripple 2s ease-out infinite;
+}
+
+.thinking-ring + .thinking-ring {
+  animation-delay: 1s;
+}
+
+/* Each mood sits on an arm that turns around the orb */
+.thinking-mood {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--angle));
+  animation: thinking-orbit 7s linear infinite;
+}
+
+.thinking-mood i {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 18px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 20px;
+  font-style: normal;
+  /* Turned back so the face stays upright while the arm turns */
+  animation: thinking-upright 7s linear infinite;
+}
+
+@keyframes thinking-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes thinking-breathe {
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 60px 22px rgba(199, 210, 254, 0.75);
+  }
+}
+
+@keyframes thinking-ripple {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes thinking-orbit {
+  from {
+    transform: rotate(var(--angle));
+  }
+
+  to {
+    transform: rotate(calc(var(--angle) + 360deg));
+  }
+}
+
+@keyframes thinking-upright {
+  from {
+    transform: rotate(calc(-1 * var(--angle)));
+  }
+
+  to {
+    transform: rotate(calc(-1 * var(--angle) - 360deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-card *,
+  .thinking-card {
+    animation: none !important;
+  }
+
+  .thinking-mood i {
+    transform: rotate(calc(-1 * var(--angle)));
+  }
+
+  .thinking-ring {
+    display: none;
+  }
+}
