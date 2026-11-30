@@ -257,6 +257,16 @@ FREE_ENJOY = [
     "now I can enjoy the whole day", "bahut khushi hui",
 ]
 
+# What I just got turns out to be fake or faulty from the shop; reused by the
+# builder for "I got a new phone, but it was fake". Cheated: sad + angry.
+TURNED_OUT_FAKE = [
+    "but it was fake so I have to buy a new one", "but it turned out to be fake",
+    "but it was a duplicate", "but the seller sent me a fake one", "but it was an old used one",
+    "but the shopkeeper cheated me", "but it was defective and they refused to return it",
+    "lekin wo nakli nikla", "par wo duplicate nikla ab naya lena padega",
+    "pr wo fake nikla", "lekin dukandar ne mujhe dhokha de diya", "par wo purana wala nikla",
+]
+
 # (setup, the setup's own moods, what happened next, moods of the whole sentence)
 CONTRAST_PATTERNS = [
     (KINDNESS, ["happy"], BETRAYED_AFTER_HELP, ["angry", "sad"]),
@@ -269,6 +279,7 @@ CONTRAST_PATTERNS = [
     (NEW_THING, ["happy"], BAD_START, ["sad", "anxious"]),
     (GIFT_GIVEN, ["happy"], GIFT_LOST, ["sad"]),
     (JUST_GOT, ["happy"], BROKE_SOON, ["sad"]),
+    (JUST_GOT[::-1], ["happy"], TURNED_OUT_FAKE, ["sad", "angry"]),
     (FREE_TIME, ["neutral"], GOT_BORED, ["neutral"]),
     (FREE_TIME[::-1], ["neutral"], FREE_ENJOY, ["happy"]),
 ]

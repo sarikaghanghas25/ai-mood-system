@@ -118,6 +118,7 @@ USER_REPORTED = [
     ("today i got a new mobile but it broke after some time", {"sad"}),
     ("aaj mere lectures cancel hogye ab m bore hori hu", {"neutral"}),
     ("aaj mne ek chor pkda", {"happy", "anxious"}),
+    ("i got a new phone but it was fake so i have to buy a new one", {"sad", "angry"}),
     ("aaj meri business meeting thi wo shi jari thi lakin ppt nhi chli ab meri job kahtre me h", {"anxious", "stressed"}),
     ("aaj mera phone band ho gaya", {"sad"}),
     ("aaj mne shrab pi or ghr p gya sab sore the or papa ko pta cha gya", {"anxious"}),
