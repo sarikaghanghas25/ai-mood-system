@@ -930,7 +930,7 @@ function WhyThisMood({ highlights, source }) {
         <h3>🔍 Why this mood?</h3>
         <p>
           {source === "gemini"
-            ? "The words Gemini pointed to for each mood."
+            ? "The words that point to each mood."
             : "The words that shaped the AI's answer. Hover one to see how much."}
         </p>
       </div>
@@ -5494,9 +5494,7 @@ function App() {
                       </span>
 
                       <strong>
-                        {result.source === "gemini"
-                          ? "Gemini AI"
-                          : "Mood model"}
+                        Personalized
                       </strong>
                     </div>
                   </div>
