@@ -22,6 +22,25 @@ router = APIRouter(
     tags=["Mood & Recommendations"]
 )
 
+# How many of the user's own latest answers a new check-in learns from
+CORRECTIONS_USED = 50
+
+
+def user_corrections(db: Session, user_id: int) -> list[tuple[str, list[str]]]:
+    """(text, moods) the user corrected, newest first. Never anyone else's."""
+    entries = (
+        db.query(MoodHistory)
+        .filter(
+            MoodHistory.user_id == user_id,
+            MoodHistory.detected_moods.isnot(None),
+        )
+        .order_by(MoodHistory.created_at.desc(), MoodHistory.id.desc())
+        .limit(CORRECTIONS_USED)
+        .all()
+    )
+
+    return [(entry.text, entry.mood_list) for entry in entries if entry.corrected]
+
 
 @router.post("/recommend")
 def mood_and_recommend(
@@ -31,7 +50,8 @@ def mood_and_recommend(
 ):
 
     ai_result = analyse_mood(
-        request.text
+        request.text,
+        user_corrections(db, current_user.id)
     )
 
     mood = ai_result["mood"]
@@ -56,6 +76,8 @@ def mood_and_recommend(
     db.refresh(mood_history)
 
     return {
+        # For "Was this right?" on the result card
+        "history_id": mood_history.id,
         "mood": mood,
         "moods": ai_result["moods"],
         "confidence": confidence,
@@ -65,7 +87,7 @@ def mood_and_recommend(
         "related_emotions": ai_result["related_emotions"],
         # Which words led to each mood, for highlighting in the result
         "highlights": ai_result["highlights"],
-        # "gemini" or "local": the result card says who read the text
+        # "gemini", "local", or "you" for a sentence the user corrected before
         "source": ai_result["source"],
         "recommendations": recommendations
     }

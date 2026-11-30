@@ -5,7 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.database.database import get_db
 from app.models import User, MoodHistory
-from app.schemas.mood_history import MoodHistoryResponse
+from app.schemas.mood_history import MoodCorrectionRequest, MoodHistoryResponse
+from app.services.recommendation_engine import get_recommendations
 from app.utils.security import get_current_user
 
 
@@ -35,6 +36,57 @@ def get_mood_history(
     )
 
     return history
+
+
+# ---------------------------------------------------------
+# "Was this right?" - the user's own answer
+# ---------------------------------------------------------
+
+@router.patch("/history/{history_id}")
+def correct_mood_history_entry(
+    history_id: int,
+    request: MoodCorrectionRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    # Only the owner's entry; someone else's id looks like "not found"
+    entry = (
+        db.query(MoodHistory)
+        .filter(
+            MoodHistory.id == history_id,
+            MoodHistory.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if entry is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Mood history entry not found"
+        )
+
+    # Keep the first detection, however often the answer is changed
+    if not entry.detected_moods:
+        entry.detected_moods = ",".join(entry.mood_list)
+
+    changed = set(request.moods) != set(entry.mood_list)
+    entry.mood = request.moods[0]
+    entry.moods = ",".join(request.moods)
+
+    # The user is certain; a detector's score would describe the old answer
+    if changed:
+        entry.confidence = 1.0
+
+    db.commit()
+    db.refresh(entry)
+
+    return {
+        "mood": entry.mood,
+        "moods": entry.mood_list,
+        "confidence": entry.confidence,
+        "corrected": entry.corrected,
+        "recommendations": get_recommendations(entry.mood, user_id=current_user.id),
+    }
 
 
 # ---------------------------------------------------------

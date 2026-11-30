@@ -3863,10 +3863,65 @@ body.dark-mode .password-toggle[aria-pressed="true"] {
   }
 }
 
-/* Who may read a check-in, said right where it is written */
-.analyzer-privacy {
-  margin: 10px 2px 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #7a86a8;
+/* ---------- "Was this mood right?" under a result ---------- */
+.mood-feedback {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.mood-feedback > strong {
+  font-size: 14px;
+}
+
+.mood-feedback > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mood-feedback button {
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mood-feedback button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.mood-feedback button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mood-feedback button.is-picked,
+.mood-feedback button.is-save {
+  background: white;
+  color: #4338ca;
+  font-weight: 700;
+}
+
+.mood-feedback button small {
+  margin-left: 6px;
+  opacity: 0.7;
+}
+
+.mood-feedback > p {
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
 }

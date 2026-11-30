@@ -47,6 +47,13 @@ class MoodHistory(Base):
         nullable=True
     )
 
+    # What was detected, kept once the user has said whether it was right
+    # (then "mood" and "moods" hold the user's answer). Empty until then.
+    detected_moods = Column(
+        String(100),
+        nullable=True
+    )
+
     confidence = Column(
         Float,
         nullable=False
@@ -70,3 +77,11 @@ class MoodHistory(Base):
             return self.moods.split(",")
 
         return [self.mood] if self.mood else []
+
+    @property
+    def corrected(self):
+        """True when the user changed the moods that were detected."""
+        if not self.detected_moods:
+            return False
+
+        return set(self.detected_moods.split(",")) != set(self.mood_list)

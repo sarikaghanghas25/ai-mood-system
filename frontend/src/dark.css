@@ -1011,7 +1011,3 @@ body.dark-mode .icon-button.is-active {
   background: #232c55;
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
 }
-
-body.dark-mode .analyzer-privacy {
-  color: #8f9abf;
-}

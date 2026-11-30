@@ -40,7 +40,7 @@ def add_missing_columns():
     Only adds nullable columns, so existing rows are kept as they are.
     """
     table_columns = {
-        "mood_history": {"moods": "VARCHAR(100)"},
+        "mood_history": {"moods": "VARCHAR(100)", "detected_moods": "VARCHAR(100)"},
     }
 
     inspector = inspect(engine)

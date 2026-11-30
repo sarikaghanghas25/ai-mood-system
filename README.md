@@ -21,6 +21,7 @@ Apne mann ki baat likho (English, Hindi ya Hinglish) — system samajhta hai ki 
 ## Features
 
 - **Gemini mood reading** — `GEMINI_API_KEY` ho to check-in Google Gemini padhta hai (lambe, ghumavdaar sentences behtar); key na ho, quota khatam ho, ya 8 sec mein jawab na aaye to apna model chalta hai. Self-harm wale messages server se bahar nahi jaate.
+- **"Was this mood right?"** — user sahi mood chun sakta hai; History/Statistics usi se bante hain, wahi sentence dobara likhne par wahi jawab milta hai, aur uske apne jawab Gemini ko examples ki tarah dikhte hain (dusron ko nahi; self-harm wale kabhi nahi).
 - **Multi-mood detection** — ek sentence me kai moods ("exam acha gaya but result ki tension hai" → Anxious + Happy). 7 moods: happy, sad, angry, stressed, anxious, tired, neutral.
 - **Why this mood?** — jo words mood ko sabse zyada push karte hain, highlight hote hain.
 - **AI Companion** — Claude → Gemini → local Ollama → rule-based replies (jo pehla available ho). Hinglish me reply, crisis words par helpline (Tele-MANAS 14416, emergency 112).
@@ -136,7 +137,7 @@ venv/bin/python evaluate_mood_model.py
 
 ```bash
 cd backend
-venv/bin/python -m unittest tests.test_gemini_mood tests.test_gemini_chat tests.test_gemini_models tests.test_set_gemini_key
+venv/bin/python -m unittest tests.test_mood_feedback tests.test_gemini_mood tests.test_gemini_chat tests.test_gemini_models tests.test_set_gemini_key
 ```
 
 ## Deploy

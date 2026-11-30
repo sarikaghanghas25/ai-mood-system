@@ -976,6 +976,122 @@ function WhyThisMood({ highlights, source }) {
   );
 }
 
+/*
+ * "Was this right?" under a result: the user can confirm the moods or
+ * choose the right ones, which then go into history and statistics.
+ */
+function MoodFeedback({ onSave, current }) {
+  const [step, setStep] = useState("ask");
+  const [chosen, setChosen] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  const toggle = (mood) =>
+    setChosen((previous) => {
+      if (previous.includes(mood)) {
+        return previous.filter((item) => item !== mood);
+      }
+
+      // Neutral stands alone; at most three moods
+      if (mood === "neutral") return [mood];
+
+      return [...previous.filter((item) => item !== "neutral"), mood].slice(-3);
+    });
+
+  const save = async (moods) => {
+    setSaving(true);
+    setProblem("");
+
+    try {
+      await onSave(moods);
+      setStep("done");
+    } catch (err) {
+      setProblem(err.message || "Couldn't save. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mood-feedback" aria-live="polite">
+      {step === "ask" && (
+        <>
+          <strong>Was this mood right?</strong>
+          <div>
+            <button type="button" disabled={saving} onClick={() => save(current)}>
+              👍 Yes
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                setChosen(current);
+                setStep("choose");
+              }}
+            >
+              ✏️ No, fix it
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === "choose" && (
+        <>
+          <strong>How did you really feel? Pick up to 3, main one first.</strong>
+          <div>
+            {Object.keys(MOOD_META).map((mood) => (
+              <button
+                type="button"
+                key={mood}
+                className={chosen.includes(mood) ? "is-picked" : ""}
+                aria-pressed={chosen.includes(mood)}
+                onClick={() => toggle(mood)}
+              >
+                {moodInfo(mood).emoji} {moodInfo(mood).label}
+                {chosen.length > 1 && chosen.includes(mood) && (
+                  <small>{chosen.indexOf(mood) + 1}</small>
+                )}
+              </button>
+            ))}
+          </div>
+          <div>
+            <button
+              type="button"
+              className="is-save"
+              disabled={saving || chosen.length === 0}
+              onClick={() => save(chosen)}
+            >
+              {saving ? "Saving..." : "Save"}
+            </button>
+            <button type="button" disabled={saving} onClick={() => setStep("ask")}>
+              Cancel
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === "done" && (
+        <>
+          <strong>💜 Thanks, your answer is saved.</strong>
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                setChosen(current);
+                setStep("choose");
+              }}
+            >
+              Change
+            </button>
+          </div>
+        </>
+      )}
+
+      {problem && <p>{problem}</p>}
+    </div>
+  );
+}
+
 // Each mood grows its own plant; every feeling helps the garden grow
 const GARDEN = {
   happy: { plant: "🌻", sky: "☀️", note: "a sunflower" },
@@ -3604,6 +3720,45 @@ function App() {
     }
   };
 
+  // The user's own answer to "Was this mood right?"
+  const saveMoodAnswer = async (historyId, moods) => {
+    const response = await authenticatedFetch(
+      `/api/mood/history/${historyId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ moods }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(getErrorMessage(data));
+    }
+
+    setResult((previous) => {
+      if (previous?.history_id !== historyId) return previous;
+
+      const next = { ...previous, ...data };
+
+      // The detector's words and explanation described the old answer
+      if (data.corrected) {
+        next.highlights = [];
+        next.explanation = "You chose this mood, so that is what we saved.";
+        next.probabilities = Object.fromEntries(
+          Object.keys(MOOD_META).map((mood) => [
+            mood,
+            data.moods.includes(mood) ? 1 : 0,
+          ])
+        );
+      }
+
+      return next;
+    });
+
+    await loadDashboardData();
+  };
+
   const handleKeyDown = (event) => {
     if (
       (event.ctrlKey ||
@@ -5100,12 +5255,6 @@ function App() {
                   />
                 </div>
 
-                <p className="analyzer-privacy">
-                  🔒 Your check-in may be read by Google Gemini, which can
-                  use free-tier text to improve its products. Please leave
-                  out private details.
-                </p>
-
                 <div className="analyzer-footer">
                   <span>
                     💡 Tip: Press Ctrl +
@@ -5468,9 +5617,11 @@ function App() {
                       </span>
 
                       <strong>
-                        {formatConfidence(
-                          result.confidence
-                        )}
+                        {result.corrected || result.source === "you"
+                          ? "Your choice"
+                          : formatConfidence(
+                              result.confidence
+                            )}
                       </strong>
                     </div>
 
@@ -5571,6 +5722,16 @@ function App() {
                     highlights={result.highlights}
                     source={result.source}
                   />
+
+                  {result.history_id && (
+                    <MoodFeedback
+                      key={result.history_id}
+                      current={historyMoods(result)}
+                      onSave={(moods) =>
+                        saveMoodAnswer(result.history_id, moods)
+                      }
+                    />
+                  )}
 
                   {(() => {
                     const prompt =
@@ -6495,9 +6656,11 @@ function App() {
                                 </small>
 
                                 <strong>
-                                  {formatConfidence(
-                                    item.confidence
-                                  )}
+                                  {item.corrected
+                                    ? "✓ You"
+                                    : formatConfidence(
+                                        item.confidence
+                                      )}
                                 </strong>
                               </div>
 
