@@ -3925,3 +3925,35 @@ body.dark-mode .password-toggle[aria-pressed="true"] {
   margin: 0;
   font-size: 13px;
 }
+
+/* ---------- Sidebar buttons blink with light under the pointer ---------- */
+@media (hover: hover) {
+  .nav-item:hover {
+    animation: nav-blink 0.9s ease-in-out infinite;
+  }
+}
+
+@keyframes nav-blink {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(116, 149, 250, 0.25),
+      0 0 4px rgba(116, 149, 250, 0.2);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(116, 149, 250, 0.75),
+      0 0 22px 4px rgba(116, 149, 250, 0.75);
+  }
+}
+
+/* No blinking for people who asked their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .nav-item:hover {
+    animation: none;
+    box-shadow:
+      0 0 0 2px rgba(116, 149, 250, 0.6),
+      0 0 14px rgba(116, 149, 250, 0.5);
+  }
+}
