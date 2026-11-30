@@ -917,7 +917,7 @@ function StatCard({
  * The user's own sentence with the words that led to each mood
  * underlined in that mood's colour (from the backend's "highlights").
  */
-function WhyThisMood({ highlights }) {
+function WhyThisMood({ highlights, source }) {
   const found = (highlights || []).filter((word) => word.mood);
   if (found.length === 0) return null;
 
@@ -928,7 +928,11 @@ function WhyThisMood({ highlights }) {
     <div className="result-words">
       <div className="result-words-heading">
         <h3>🔍 Why this mood?</h3>
-        <p>The words that shaped the AI&apos;s answer. Hover one to see how much.</p>
+        <p>
+          {source === "gemini"
+            ? "The words Gemini pointed to for each mood."
+            : "The words that shaped the AI's answer. Hover one to see how much."}
+        </p>
       </div>
 
       <p className="result-words-text">
@@ -946,7 +950,11 @@ function WhyThisMood({ highlights }) {
                   "--why-weight": 0.45 + word.weight * 0.55,
                   animationDelay: `${0.25 + index * 0.04}s`,
                 }}
-                title={`${info.label} · ${Math.round(word.weight * 100)}% of the strongest signal`}
+                title={
+                  source === "gemini"
+                    ? info.label
+                    : `${info.label} · ${Math.round(word.weight * 100)}% of the strongest signal`
+                }
               >
                 <small>{info.emoji}</small>
                 {word.text}
@@ -5092,6 +5100,12 @@ function App() {
                   />
                 </div>
 
+                <p className="analyzer-privacy">
+                  🔒 Your check-in may be read by Google Gemini, which can
+                  use free-tier text to improve its products. Please leave
+                  out private details.
+                </p>
+
                 <div className="analyzer-footer">
                   <span>
                     💡 Tip: Press Ctrl +
@@ -5480,7 +5494,9 @@ function App() {
                       </span>
 
                       <strong>
-                        Personalized
+                        {result.source === "gemini"
+                          ? "Gemini AI"
+                          : "Mood model"}
                       </strong>
                     </div>
                   </div>
@@ -5555,6 +5571,7 @@ function App() {
 
                   <WhyThisMood
                     highlights={result.highlights}
+                    source={result.source}
                   />
 
                   {(() => {

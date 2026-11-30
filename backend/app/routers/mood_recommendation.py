@@ -6,12 +6,8 @@ from app.models import User, MoodHistory
 from app.schemas.mood_recommendation import (
     MoodRecommendationRequest
 )
-from app.services.mood_ai import (
-    detect_mood_with_ai,
-    normalize_text
-)
-from app.services.mood_explain import (
-    explain_words
+from app.services.gemini_mood import (
+    analyse_mood
 )
 from app.services.recommendation_engine import (
     get_recommendations
@@ -34,7 +30,7 @@ def mood_and_recommend(
     current_user: User = Depends(get_current_user)
 ):
 
-    ai_result = detect_mood_with_ai(
+    ai_result = analyse_mood(
         request.text
     )
 
@@ -68,10 +64,8 @@ def mood_and_recommend(
         "probabilities": ai_result["probabilities"],
         "related_emotions": ai_result["related_emotions"],
         # Which words led to each mood, for highlighting in the result
-        "highlights": explain_words(
-            request.text,
-            ai_result["moods"],
-            normalize_text
-        ),
+        "highlights": ai_result["highlights"],
+        # "gemini" or "local": the result card says who read the text
+        "source": ai_result["source"],
         "recommendations": recommendations
     }

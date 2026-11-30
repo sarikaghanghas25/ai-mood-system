@@ -20,6 +20,7 @@ Apne mann ki baat likho (English, Hindi ya Hinglish) — system samajhta hai ki 
 
 ## Features
 
+- **Gemini mood reading** — `GEMINI_API_KEY` ho to check-in Google Gemini padhta hai (lambe, ghumavdaar sentences behtar); key na ho, quota khatam ho, ya 8 sec mein jawab na aaye to apna model chalta hai. Self-harm wale messages server se bahar nahi jaate.
 - **Multi-mood detection** — ek sentence me kai moods ("exam acha gaya but result ki tension hai" → Anxious + Happy). 7 moods: happy, sad, angry, stressed, anxious, tired, neutral.
 - **Why this mood?** — jo words mood ko sabse zyada push karte hain, highlight hote hain.
 - **AI Companion** — Claude → Gemini → local Ollama → rule-based replies (jo pehla available ho). Hinglish me reply, crisis words par helpline (Tele-MANAS 14416, emergency 112).
@@ -58,6 +59,8 @@ flowchart LR
 | Full | ~71% | ~85% |
 | Light (live) | ~60% | ~75% |
 
+App mood ke liye Gemini ka `flash-lite` model use karta hai (~1.4 sec). Inhi 55 sentences ke ek test run mein 42 ka jawab aaya (baaki par model busy tha, apna model chalta): un 42 mein main mood sab sahi, saare moods ~79% (kabhi extra mood jodta hai). Sentences developers ke likhe hain aur prompt inhi ko dekh kar sudhara gaya, isliye ye sirf andaza hai.
+
 Hinglish aur mixed feelings abhi bhi kabhi galat padte hain. Galat result mile to `backend/mood_phrase_bank.py` me pattern add karke dobara train kar sakte ho.
 
 ## Tech stack
@@ -74,7 +77,7 @@ Hinglish aur mixed feelings abhi bhi kabhi galat padte hain. Galat result mile t
 backend/
   main.py                  FastAPI app
   app/routers/             auth, mood, history, dashboard, chatbot, recommendations
-  app/services/            mood_ai.py, mood_explain.py, gemini_chat.py, gemini_models.py
+  app/services/            mood_ai.py, mood_explain.py, gemini_mood.py, gemini_chat.py, gemini_models.py
   build_multilabel_dataset.py, train_multilabel_model.py, evaluate_mood_model.py
   Dockerfile (light) · Dockerfile.full
   tests/
@@ -112,6 +115,7 @@ Browser me http://localhost:5173 kholo. Frontend default me `http://127.0.0.1:80
 | `JWT_SECRET_KEY` | lamba random secret |
 | `CORS_ORIGINS` | comma-separated frontend URLs |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | free chatbot ([AI Studio](https://aistudio.google.com/apikey)); model retire ho to khud naya dhoondhta hai |
+| `GEMINI_MOOD`, `GEMINI_MOOD_TIMEOUT`, `GEMINI_MOOD_MODELS` | mood check-in Gemini se (default `true`, 8 sec, flash-lite models); `false` = sab kuch server par hi |
 | `ANTHROPIC_API_KEY` | optional, Claude replies |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | optional local model |
 | `MOOD_MODEL` | `light` ya `full` |
@@ -132,7 +136,7 @@ venv/bin/python evaluate_mood_model.py
 
 ```bash
 cd backend
-venv/bin/python -m unittest tests.test_gemini_models tests.test_set_gemini_key tests.test_gemini_chat
+venv/bin/python -m unittest tests.test_gemini_mood tests.test_gemini_chat tests.test_gemini_models tests.test_set_gemini_key
 ```
 
 ## Deploy
@@ -143,7 +147,7 @@ venv/bin/python -m unittest tests.test_gemini_models tests.test_set_gemini_key t
 ## Limitations & privacy
 
 - Ye **medical ya diagnosis tool nahi hai**. Zyada pareshaan ho to kisi apne ya professional se baat karo. India: Tele-MANAS **14416**, emergency **112**.
-- Chat messages Gemini/Claude ko bheje jate hain; Google ki free tier ka data unke product improvement me use ho sakta hai.
+- Mood check-ins aur chat messages Gemini/Claude ko bheje jate hain; Google ki free tier ka data unke product improvement me use ho sakta hai.
 - Free hosting: backend so jata hai, chat kabhi slow ya rule-based fallback par ho sakti hai.
 
 ## Roadmap

@@ -3862,3 +3862,11 @@ body.dark-mode .password-toggle[aria-pressed="true"] {
     animation: none;
   }
 }
+
+/* Who may read a check-in, said right where it is written */
+.analyzer-privacy {
+  margin: 10px 2px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #7a86a8;
+}

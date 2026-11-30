@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     # Model names change over time; pick a current free one in AI Studio
     GEMINI_MODEL: str = "gemini-2.5-flash"
     GEMINI_URL: str = "https://generativelanguage.googleapis.com"
+    # Mood check-ins are read by Gemini too (needs the key), with the local
+    # model as the backup. false keeps every check-in on this server.
+    GEMINI_MOOD: bool = True
+    GEMINI_MOOD_TIMEOUT: float = 8
+    # Tried in this order. The small "lite" models answer in a second or two;
+    # the chat model took about ten for one check-in
+    GEMINI_MOOD_MODELS: str = "gemini-flash-lite-latest,gemini-3.5-flash-lite"
     # 3. Free local model through Ollama - empty OLLAMA_MODEL turns it off
     OLLAMA_URL: str = "http://127.0.0.1:11434"
     # gemma2:9b understood Hinglish far better than qwen2.5:7b in testing
