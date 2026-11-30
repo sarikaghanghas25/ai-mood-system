@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 
-from app.ai.mood_model import MOODS
+from app.ai.mood_model import MOODS, choice_probabilities
 from app.config import settings
 from app.services.mood_ai import (
     RELATED_EMOTIONS,
@@ -236,12 +236,14 @@ def same_text(text: str) -> str:
 
 def from_earlier_answer(text: str, local: dict, moods: list[str]) -> dict:
     """The result for a sentence whose moods the writer has already chosen."""
+    probabilities = choice_probabilities(moods)
+
     return {
         **local,
         "mood": moods[0],
         "moods": moods,
-        "confidence": 1.0,
-        "probabilities": {name: float(name in moods) for name in MOODS},
+        "confidence": probabilities[moods[0]],
+        "probabilities": probabilities,
         "explanation": SAME_AS_BEFORE,
         "related_emotions": RELATED_EMOTIONS.get(moods[0], []),
         "highlights": highlight_words(text, [], moods),

@@ -90,7 +90,23 @@ class MoodFeedbackTest(unittest.TestCase):
         self.assertTrue(response.json()["recommendations"])
         entry = self.history()[0]
         self.assertEqual((entry["mood"], entry["moods"]), ("happy", ["happy", "anxious"]))
-        self.assertEqual((entry["corrected"], entry["confidence"]), (True, 1.0))
+        self.assertEqual((entry["corrected"], entry["confidence"]), (True, 0.65))
+
+    def test_the_order_picked_decides_the_main_mood_and_its_share(self):
+        history_id = self.check_in()["history_id"]
+        first = self.answer(history_id, ["anxious", "happy", "tired"]).json()
+        swapped = self.answer(history_id, ["happy", "anxious"]).json()
+        single = self.answer(history_id, ["angry"]).json()  # not the detected "sad"
+
+        self.assertEqual((first["mood"], first["confidence"]), ("anxious", 0.5))
+        shares = [first["probabilities"][mood] for mood in ("anxious", "happy", "tired", "sad")]
+        self.assertEqual(shares, [0.5, 0.3, 0.2, 0.0])
+        self.assertEqual((swapped["moods"], swapped["confidence"]), (["happy", "anxious"], 0.65))
+        self.assertEqual(single["confidence"], 1.0)
+        self.assertEqual(self.history()[0]["moods"], ["angry"])
+
+        again = self.check_in()
+        self.assertEqual((again["source"], again["confidence"]), ("you", 1.0))
 
     def test_confirming_keeps_the_score(self):
         first = self.check_in()

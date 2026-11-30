@@ -145,6 +145,18 @@ def mark_negation(text: str) -> str:
     return " ".join(result)
 
 
+# How much of "the whole feeling" each mood the user picked stands for, by
+# the order it was picked in: one, two or three moods
+CHOICE_SHARES = {1: (1.0,), 2: (0.65, 0.35), 3: (0.5, 0.3, 0.2)}
+
+
+def choice_probabilities(moods: list[str]) -> dict[str, float]:
+    """Every mood's share for moods the user chose themselves, main one first."""
+    shares = dict(zip(moods, CHOICE_SHARES[len(moods)]))
+
+    return {mood: shares.get(mood, 0.0) for mood in MOODS}
+
+
 def load_multilabel_model():
     """Returns {"pipeline", "moods", "thresholds"}, or None if not trained yet."""
     global _multilabel_model

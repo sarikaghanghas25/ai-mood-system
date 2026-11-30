@@ -84,4 +84,5 @@ class MoodHistory(Base):
         if not self.detected_moods:
             return False
 
-        return set(self.detected_moods.split(",")) != set(self.mood_list)
+        # A different order is a change too: the main mood comes first
+        return self.detected_moods.split(",") != self.mood_list

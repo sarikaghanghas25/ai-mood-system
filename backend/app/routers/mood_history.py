@@ -3,6 +3,7 @@ from collections import Counter
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.ai.mood_model import choice_probabilities
 from app.database.database import get_db
 from app.models import User, MoodHistory
 from app.schemas.mood_history import MoodCorrectionRequest, MoodHistoryResponse
@@ -69,13 +70,15 @@ def correct_mood_history_entry(
     if not entry.detected_moods:
         entry.detected_moods = ",".join(entry.mood_list)
 
-    changed = set(request.moods) != set(entry.mood_list)
+    # The order matters: the first mood picked is the main one
+    changed = request.moods != entry.mood_list
     entry.mood = request.moods[0]
     entry.moods = ",".join(request.moods)
+    probabilities = choice_probabilities(request.moods)
 
-    # The user is certain; a detector's score would describe the old answer
+    # A detector's score would describe the old answer
     if changed:
-        entry.confidence = 1.0
+        entry.confidence = probabilities[entry.mood]
 
     db.commit()
     db.refresh(entry)
@@ -85,6 +88,8 @@ def correct_mood_history_entry(
         "moods": entry.mood_list,
         "confidence": entry.confidence,
         "corrected": entry.corrected,
+        # Only meaningful for a changed answer; a confirmed one keeps its scores
+        "probabilities": probabilities,
         "recommendations": get_recommendations(entry.mood, user_id=current_user.id),
     }
 

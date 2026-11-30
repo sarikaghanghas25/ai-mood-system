@@ -1080,7 +1080,7 @@ function MoodFeedback({ onSave, current }) {
               type="button"
               disabled={saving}
               onClick={() => {
-                setChosen(current);
+                setChosen([]);
                 setStep("choose");
               }}
             >
@@ -1092,7 +1092,10 @@ function MoodFeedback({ onSave, current }) {
 
       {step === "choose" && (
         <>
-          <strong>How did you really feel? Pick up to 3, main one first.</strong>
+          <strong>
+            How did you really feel? Tap up to 3, your strongest feeling
+            first.
+          </strong>
           <div>
             {Object.keys(MOOD_META).map((mood) => (
               <button
@@ -1103,7 +1106,7 @@ function MoodFeedback({ onSave, current }) {
                 onClick={() => toggle(mood)}
               >
                 {moodInfo(mood).emoji} {moodInfo(mood).label}
-                {chosen.length > 1 && chosen.includes(mood) && (
+                {chosen.includes(mood) && (
                   <small>{chosen.indexOf(mood) + 1}</small>
                 )}
               </button>
@@ -1132,7 +1135,7 @@ function MoodFeedback({ onSave, current }) {
             <button
               type="button"
               onClick={() => {
-                setChosen(current);
+                setChosen([]);
                 setStep("choose");
               }}
             >
@@ -3812,12 +3815,8 @@ function App() {
       if (data.corrected) {
         next.highlights = [];
         next.explanation = "You chose this mood, so that is what we saved.";
-        next.probabilities = Object.fromEntries(
-          Object.keys(MOOD_META).map((mood) => [
-            mood,
-            data.moods.includes(mood) ? 1 : 0,
-          ])
-        );
+      } else {
+        next.probabilities = previous.probabilities;
       }
 
       return next;
@@ -5682,15 +5681,15 @@ function App() {
                   <div className="result-meta">
                     <div>
                       <span>
-                        🎯 AI Confidence
+                        {result.corrected || result.source === "you"
+                          ? "💜 Your choice"
+                          : "🎯 AI Confidence"}
                       </span>
 
                       <strong>
-                        {result.corrected || result.source === "you"
-                          ? "Your choice"
-                          : formatConfidence(
-                              result.confidence
-                            )}
+                        {formatConfidence(
+                          result.confidence
+                        )}
                       </strong>
                     </div>
 
@@ -5738,10 +5737,9 @@ function App() {
                     </h3>
 
                     <p>
-                      AI prediction
-                      distribution
-                      across all mood
-                      categories.
+                      {result.corrected || result.source === "you"
+                        ? "Based on the moods you picked, in your order."
+                        : "AI prediction distribution across all mood categories."}
                     </p>
 
                     <div className="probability-list">
@@ -6725,11 +6723,10 @@ function App() {
                                 </small>
 
                                 <strong>
-                                  {item.corrected
-                                    ? "✓ You"
-                                    : formatConfidence(
-                                        item.confidence
-                                      )}
+                                  {item.corrected && "✓ "}
+                                  {formatConfidence(
+                                    item.confidence
+                                  )}
                                 </strong>
                               </div>
 
